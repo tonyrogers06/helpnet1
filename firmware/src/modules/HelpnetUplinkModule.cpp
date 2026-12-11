@@ -133,7 +133,14 @@ ProcessMessage HelpnetUplinkModule::handleReceived(const meshtastic_MeshPacket &
 
     if (strncmp(payload, HELPNET_UPLINK_PREFIX, strlen(HELPNET_UPLINK_PREFIX)) == 0) {
 #if HELPNET1_GATEWAY_NODE
-        LOG_INFO("HELPNET1_UPLINK:%s", payload + strlen(HELPNET_UPLINK_PREFIX));
+        char *uplinkBody = payload + strlen(HELPNET_UPLINK_PREFIX);
+        for (size_t i = 0; uplinkBody[i] != '\0'; ++i) {
+            const unsigned char ch = static_cast<unsigned char>(uplinkBody[i]);
+            if (ch < 0x20 || ch >= 0x7F) {
+                uplinkBody[i] = ' ';
+            }
+        }
+        LOG_INFO("HELPNET1_UPLINK:%s", uplinkBody);
 #endif
         return ProcessMessage::CONTINUE;
     }
@@ -206,7 +213,8 @@ void HelpnetUplinkModule::sanitizeMessageToken(char *text) const
     }
 
     for (size_t i = 0; text[i] != '\0'; ++i) {
-        if (text[i] == ' ') {
+        const unsigned char ch = static_cast<unsigned char>(text[i]);
+        if (ch < 0x20 || ch >= 0x7F || text[i] == ' ') {
             text[i] = '_';
         } else if (text[i] == ',') {
             text[i] = '-';

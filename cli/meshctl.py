@@ -4,21 +4,27 @@ from meshtastic.tcp_interface import TCPInterface
 from meshtastic.serial_interface import SerialInterface
 
 def show_nodes():
-    iface = SerialInterface()  # auto-detect COM
-    nodes = iface.nodes.values()
+    iface = None
+    try:
+        iface = SerialInterface()  # auto-detect COM
+        nodes = iface.nodes.values()
 
-    print("\n---- NODES ----")
-    for n in nodes:
-        user = n.get("user", {})
-        pos = n.get("position", {})
-        print(f"""
+        print("\n---- NODES ----")
+        for n in nodes:
+            user = n.get("user", {})
+            pos = n.get("position", {})
+            print(f"""
 Node: {user.get('longName','?')}
 ID:   {hex(n['num'])}
 Role: {n.get('role','N/A')}
 Lat:  {pos.get('latitude','N/A')}
 Lon:  {pos.get('longitude','N/A')}
 """)
-    iface.close()
+    except Exception as exc:
+        print(f"\nError reading nodes: {exc}")
+    finally:
+        if iface is not None:
+            iface.close()
 
 
 def run(args):
