@@ -1,0 +1,28 @@
+# PlatformIO / Build outputs
+.pio/
+.pio_/
+pio/
+*.tar
+release/
+compile_commands.json
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# IDE / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+*.log
+*.pid
+tmp_*
+gateway-monitor*
